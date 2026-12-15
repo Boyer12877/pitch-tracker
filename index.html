@@ -6,99 +6,120 @@
 <title>Pitch Tracker</title>
 <style>
   :root {
-    --navy: #0f2240; --navy2: #1c3a66; --accent: #e8a317; --bg: #eef1f6; --card: #ffffff;
-    --text: #18202e; --muted: #5d6779; --line: #dfe4ec;
-    --ok-bg: #e5f5ea; --ok: #1f6b35; --warn-bg: #fff3d1; --warn: #7a5600; --bad-bg: #fde2e2; --bad: #9c1414;
+    --navy: #0e1f3d; --red: #c8102e; --grass: #2f6b34; --grass2: #377a3c; --dirt: #a8673a; --dirt-light: #f3e4d3;
+    --chalk: #fffdf8; --board: #12301a; --board-text: #ffd34d;
+    --text: #1b1f27; --muted: #5f6672; --line: #e6ddd0;
+    --ok-bg: #e3f3e5; --ok: #1f6b35; --warn-bg: #fff2cc; --warn: #7a5600; --bad-bg: #fde0e0; --bad: #a11212;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+  body {
+    margin: 0; color: var(--text); line-height: 1.55;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    /* mowed outfield stripes */
+    background: repeating-linear-gradient(90deg, var(--grass) 0 70px, var(--grass2) 70px 140px) fixed;
+  }
 
-  /* Header + nav */
-  header { background: linear-gradient(135deg, var(--navy), var(--navy2)); color: #fff; padding: 28px 16px 22px; text-align: center; }
-  header h1 { margin: 0; font-size: 2rem; letter-spacing: .5px; }
-  header p { margin: 6px 0 0; opacity: .85; }
-  nav { position: sticky; top: 0; z-index: 10; background: var(--navy); display: flex; justify-content: center; gap: 6px; padding: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
-  nav a { color: #fff; text-decoration: none; font-weight: 600; font-size: .95rem; padding: 8px 14px; border-radius: 999px; }
-  nav a:hover, nav a:focus { background: rgba(255,255,255,.15); }
+  /* Header: scoreboard */
+  header { background: var(--navy); color: #fff; padding: 26px 16px 20px; text-align: center; border-bottom: 6px solid var(--dirt); position: relative; }
+  header h1 { margin: 0; font-size: 2.1rem; letter-spacing: 2px; text-transform: uppercase; font-weight: 900; }
+  header h1 .ball { display: inline-block; width: 34px; height: 34px; vertical-align: -5px; margin-right: 8px; }
+  header p { margin: 6px 0 0; opacity: .85; letter-spacing: .5px; }
+  nav { position: sticky; top: 0; z-index: 10; background: var(--dirt); display: flex; justify-content: center; gap: 6px; padding: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  nav a { color: #fff; text-decoration: none; font-weight: 700; font-size: .95rem; padding: 8px 14px; border-radius: 999px; text-transform: uppercase; letter-spacing: .5px; }
+  nav a:hover, nav a:focus { background: rgba(255,255,255,.2); }
 
-  main { max-width: 780px; margin: 0 auto; padding: 20px 16px; }
-  section { background: var(--card); border-radius: 16px; padding: 22px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(15,34,64,.08); scroll-margin-top: 60px; }
-  h2 { margin: 0 0 14px; color: var(--navy); font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
-  h2::before { content: ""; width: 6px; height: 24px; background: var(--accent); border-radius: 3px; }
+  main { max-width: 800px; margin: 0 auto; padding: 22px 16px; }
+  section { background: var(--chalk); border-radius: 14px; padding: 22px; margin-bottom: 22px; box-shadow: 0 4px 14px rgba(0,0,0,.25); scroll-margin-top: 64px; border-top: 6px solid var(--red); }
+  h2 { margin: 0 0 14px; color: var(--navy); font-size: 1.45rem; display: flex; align-items: center; gap: 10px; text-transform: uppercase; letter-spacing: 1px; }
+  h2 svg { width: 26px; height: 26px; flex-shrink: 0; }
   .problem p { margin: 0 0 12px; font-size: 1.02rem; }
-  .problem strong { color: var(--navy); }
   .problem p:last-child { margin-bottom: 0; }
+  .problem strong, .results strong { color: var(--red); }
 
-  /* Steps */
-  .step { border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 14px; }
-  .step-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; margin-bottom: 12px; }
-  .num { width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: .9rem; flex-shrink: 0; }
-  .hint { color: var(--muted); font-size: .88rem; margin: -6px 0 10px 38px; }
+  /* Steps = bases */
+  .step { border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .step-title { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; margin-bottom: 12px; }
+  .base { width: 26px; height: 26px; background: var(--navy); color: #fff; transform: rotate(45deg); border-radius: 4px; display: grid; place-items: center; flex-shrink: 0; margin: 0 4px; }
+  .base span { transform: rotate(-45deg); font-size: .85rem; font-weight: 800; }
+  .hint { color: var(--muted); font-size: .88rem; margin: -6px 0 10px 42px; }
 
   /* Pitcher chips */
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-  .chip { border: 2px solid var(--line); background: #f7f9fc; color: var(--text); padding: 8px 16px; border-radius: 999px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  .chip { border: 2px solid var(--line); background: var(--dirt-light); color: var(--text); padding: 8px 16px; border-radius: 999px; font-size: 1rem; font-weight: 700; cursor: pointer; }
   .chip.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .chip .tag { font-size: .7rem; background: var(--red); color: #fff; padding: 1px 6px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; }
   .addrow { display: flex; gap: 8px; }
-  input { font-size: 1rem; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; width: 100%; font-family: inherit; }
-  .btn { font-size: 1rem; border: none; border-radius: 10px; cursor: pointer; padding: 10px 18px; font-weight: 700; background: var(--navy); color: #fff; }
-  .daterow { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-  .daterow label { font-weight: 600; white-space: nowrap; }
-  .daterow input { max-width: 200px; }
+  input { font-size: 1rem; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; width: 100%; font-family: inherit; background: #fff; }
+  input:focus { outline: none; border-color: var(--navy); }
+  .btn { font-size: 1rem; border: none; border-radius: 10px; cursor: pointer; padding: 10px 18px; font-weight: 800; background: var(--red); color: #fff; }
+  .linkbtn { background: none; border: none; color: var(--navy); font-weight: 700; text-decoration: underline; cursor: pointer; font-size: .9rem; padding: 4px 0; }
+  .toolrow { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; margin-top: 10px; }
+  .daterow { display: flex; align-items: center; gap: 10px; }
+  .daterow label { font-weight: 700; }
+  .daterow input { max-width: 190px; }
 
   /* Throw counters */
   .throws { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   @media (min-width: 640px) { .throws { grid-template-columns: repeat(4, 1fr); } }
-  .throw { background: #f7f9fc; border-radius: 12px; padding: 12px 8px; text-align: center; }
-  .throw .name { font-weight: 700; font-size: .95rem; }
-  .throw .count { font-size: 2.2rem; font-weight: 800; color: var(--navy); line-height: 1.2; }
+  .throw { background: var(--dirt-light); border-radius: 12px; padding: 12px 8px; text-align: center; }
+  .throw .name { font-weight: 800; font-size: .9rem; text-transform: uppercase; letter-spacing: .5px; }
+  .throw .count { font-size: 2.2rem; font-weight: 900; color: var(--navy); line-height: 1.2; font-variant-numeric: tabular-nums; }
   .throw .btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-top: 6px; }
-  .throw .btns button { border: none; border-radius: 8px; padding: 12px 0; font-size: 1rem; font-weight: 700; cursor: pointer; }
-  .minus { background: #e3e7ee; color: var(--text); }
+  .throw .btns button { border: none; border-radius: 8px; padding: 12px 0; font-size: 1rem; font-weight: 800; cursor: pointer; }
+  .minus { background: #e2d6c6; color: var(--text); }
   .plus { background: var(--navy); color: #fff; }
-  .plus5 { background: var(--navy2); color: #fff; }
+  .plus5 { background: var(--red); color: #fff; }
   .game { margin-top: 12px; }
-  .game label { font-weight: 600; display: block; margin-bottom: 4px; }
+  .game label { font-weight: 700; display: block; margin-bottom: 4px; }
 
   /* Intensity */
   .seg { display: flex; gap: 8px; flex-wrap: wrap; }
-  .seg button { flex: 1 1 100px; border: 2px solid var(--line); background: #f7f9fc; padding: 12px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; color: var(--text); }
+  .seg button { flex: 1 1 100px; border: 2px solid var(--line); background: #fff; padding: 12px; border-radius: 10px; font-size: 1rem; font-weight: 800; cursor: pointer; color: var(--text); }
   .seg button.active[data-i="Light"] { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
   .seg button.active[data-i="Moderate"] { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
   .seg button.active[data-i="Hard"] { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
 
-  /* Results */
-  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .stat { border-radius: 12px; padding: 14px; text-align: center; background: #f0f3f8; }
-  .stat .label { font-size: .9rem; font-weight: 600; }
-  .stat .n { font-size: 2.4rem; font-weight: 800; line-height: 1.1; }
-  .stat.actual { background: var(--navy); color: #fff; }
-  .hidden-note { text-align: center; color: var(--muted); font-size: .92rem; margin-top: 8px; }
-  .alert { margin-top: 12px; padding: 12px 14px; border-radius: 10px; font-weight: 600; }
+  /* Scoreboard */
+  .board { background: var(--board); border: 4px solid #0a1d10; border-radius: 12px; padding: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat { text-align: center; color: #fff; }
+  .stat .label { font-size: .8rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; opacity: .85; }
+  .stat .n { font-family: "Courier New", ui-monospace, monospace; font-size: 2.8rem; font-weight: 900; line-height: 1.1; color: var(--board-text); background: #000; border-radius: 8px; margin-top: 6px; padding: 4px 0; font-variant-numeric: tabular-nums; }
+  .stat.actual .n { color: #ff6b5e; }
+  .hidden-note { text-align: center; color: var(--red); font-weight: 700; font-size: .95rem; margin-top: 10px; }
+  .alert { margin-top: 12px; padding: 12px 14px; border-radius: 10px; font-weight: 700; }
   .alert.ok { background: var(--ok-bg); color: var(--ok); }
   .alert.warn { background: var(--warn-bg); color: var(--warn); }
   .alert.bad { background: var(--bad-bg); color: var(--bad); }
   .note { font-size: .82rem; color: var(--muted); margin-top: 8px; }
-  h3 { margin: 18px 0 6px; font-size: 1rem; }
+  h3 { margin: 18px 0 6px; font-size: 1rem; text-transform: uppercase; letter-spacing: .5px; color: var(--navy); }
   table { width: 100%; border-collapse: collapse; font-size: .88rem; }
   th, td { border-bottom: 1px solid var(--line); padding: 7px 4px; text-align: center; }
-  th { color: var(--muted); font-weight: 600; }
+  th { color: var(--muted); font-weight: 700; }
   th:first-child, td:first-child { text-align: left; }
-  tfoot td { font-weight: 800; }
+  tr.today td { background: var(--dirt-light); font-weight: 700; }
+  tfoot td { font-weight: 900; }
   .empty { color: var(--muted); font-style: italic; text-align: center; padding: 10px 0; }
   .hidden { display: none; }
 
   .results p { margin: 0 0 12px; }
-  .results strong { color: var(--navy); }
-  .placeholder { color: var(--muted); font-style: italic; }
-  footer { text-align: center; padding: 24px; color: var(--muted); font-size: .95rem; }
+  footer { text-align: center; padding: 22px; color: #fff; font-weight: 700; background: var(--navy); border-top: 6px solid var(--dirt); letter-spacing: .5px; }
 </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="ball" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" fill="#fff" stroke="#d9d2c5" stroke-width="2"/>
+      <path d="M9 6 C15 14 15 26 9 34" fill="none" stroke="#c8102e" stroke-width="2" stroke-dasharray="3 2.5"/>
+      <path d="M31 6 C25 14 25 26 31 34" fill="none" stroke="#c8102e" stroke-width="2" stroke-dasharray="3 2.5"/>
+    </symbol>
+  </defs>
+</svg>
+
 <header>
-  <h1>⚾ Pitch Tracker</h1>
+  <h1><svg class="ball" aria-hidden="true"><use href="#ball"/></svg>Pitch Tracker</h1>
   <p>Count every throw, not just the game pitches.</p>
 </header>
 <nav>
@@ -111,7 +132,7 @@
 
   <!-- 1. THE PROBLEM (written by Carson) -->
   <section id="problem" class="problem">
-    <h2>The Problem</h2>
+    <h2><svg aria-hidden="true"><use href="#ball"/></svg>The Problem</h2>
     <p><strong>The problem:</strong> Youth pitchers often get overworked which leads to issues such as injury. Players juggle practices, private lessons, and games without real communication on workload or a trackable way to manage stress. Without proper management, pitchers may blow past safe workload limits before parents or coaches recognize the warning signs.</p>
     <p><strong>How I know it's real:</strong> The parents of these youth players weren't even aware it could be an issue. I have also experienced arm pain when I was younger without knowing there could be a solution.</p>
     <p><strong>What "fixed" looks like:</strong> Parents can now share with coaches a pitcher's total throws not just a game count that disregards other strains.</p>
@@ -119,25 +140,29 @@
 
   <!-- 2. THE SOLUTION -->
   <section id="solution">
-    <h2>The Solution</h2>
+    <h2><svg aria-hidden="true"><use href="#ball"/></svg>The Solution</h2>
     <p>A throw tracker for youth coaches and parents. Log every throw from warm-ups, bullpens, pregame, and lessons, add the game pitch count, and see a pitcher's real workload next to the official count.</p>
 
     <div class="step">
-      <div class="step-title"><span class="num">1</span> Choose a pitcher</div>
+      <div class="step-title"><span class="base"><span>1</span></span> Choose a pitcher</div>
       <div class="chips" id="chips"></div>
       <div class="addrow">
         <input id="newName" placeholder="Add a pitcher (first name or initials)" maxlength="20" aria-label="New pitcher name">
         <button class="btn" id="addBtn">Add</button>
       </div>
-      <div class="daterow">
-        <label for="date">Date</label>
-        <input type="date" id="date">
+      <div class="toolrow">
+        <div class="daterow">
+          <label for="date">Date</label>
+          <input type="date" id="date">
+        </div>
+        <button class="linkbtn" id="exampleBtn">Reset example pitcher</button>
+        <button class="linkbtn" id="removeBtn">Remove this pitcher</button>
       </div>
     </div>
 
     <div id="tracker" class="hidden">
       <div class="step">
-        <div class="step-title"><span class="num">2</span> Tap to log throws</div>
+        <div class="step-title"><span class="base"><span>2</span></span> Tap to log throws</div>
         <p class="hint">Tap +1 for each throw, or +5 for a batch.</p>
         <div class="throws" id="throws"></div>
         <div class="game">
@@ -147,7 +172,7 @@
       </div>
 
       <div class="step">
-        <div class="step-title"><span class="num">3</span> How hard did they throw?</div>
+        <div class="step-title"><span class="base"><span>3</span></span> How hard did they throw?</div>
         <div class="seg" id="intensity">
           <button data-i="Light">Light</button>
           <button data-i="Moderate">Moderate</button>
@@ -156,8 +181,8 @@
       </div>
 
       <div class="step">
-        <div class="step-title"><span class="num">4</span> Today's workload</div>
-        <div class="compare">
+        <div class="step-title"><span class="base"><span>4</span></span> Today's workload</div>
+        <div class="board">
           <div class="stat"><div class="label">Official count</div><div class="n" id="officialN">0</div></div>
           <div class="stat actual"><div class="label">Actual throws</div><div class="n" id="actualN">0</div></div>
         </div>
@@ -174,7 +199,7 @@
 
   <!-- 3. DID IT WORK? -->
   <section id="results" class="results">
-    <h2>Did it work?</h2>
+    <h2><svg aria-hidden="true"><use href="#ball"/></svg>Did it work?</h2>
     <p><strong>Who used it:</strong> My teammate tested it on one of his students that he does lessons for.</p>
     <p><strong>Did it fix the problem:</strong> He said the parents weren't even really aware that this could be a issue. He marked down how many throws they made and at what level of intensity.</p>
     <p><strong>Feedback:</strong> He said the aesthetics weren't the best and it was a little hard to navigate.</p>
@@ -192,9 +217,10 @@ const TYPES = [
   { key: "pregame", label: "Pregame" },
   { key: "lesson",  label: "Lesson" }
 ];
-const KEY = "pitchTracker_v1";
+const KEY = "pitchTracker_v2";
+const EXAMPLE = "Tyler (12U)";
 
-let data = { pitchers: [], log: {}, current: "" };
+let data = { pitchers: [], log: {}, current: "", example: [] };
 try {
   const saved = localStorage.getItem(KEY);
   if (saved) data = Object.assign(data, JSON.parse(saved));
@@ -203,11 +229,11 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch
 
 const $ = id => document.getElementById(id);
 const dateIn = $("date"), gameIn = $("game");
-let current = data.pitchers.includes(data.current) ? data.current : (data.pitchers[0] || "");
 
 function dayStr(d = new Date()) {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
+function daysAgo(n) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return dayStr(d); }
 dateIn.value = dayStr();
 
 function blank() { return { warmup: 0, bullpen: 0, pregame: 0, lesson: 0, game: 0, intensity: "" }; }
@@ -219,13 +245,31 @@ function entry(name, date, create) {
 function total(e) { return e ? e.warmup + e.bullpen + e.pregame + e.lesson + e.game : 0; }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
+/* Example pitcher: a realistic 12U week, dated relative to today */
+function loadExample() {
+  const week = [
+    [6, { warmup: 20, lesson: 35, intensity: "Moderate" }],              // private lesson
+    [4, { warmup: 15, bullpen: 25, intensity: "Light" }],                // team practice
+    [3, { warmup: 20, pregame: 25, game: 45, intensity: "Hard" }],       // game
+    [1, { warmup: 15, lesson: 40, intensity: "Moderate" }],              // private lesson
+    [0, { warmup: 20, pregame: 30, game: 50, intensity: "Hard" }]        // game today
+  ];
+  data.log[EXAMPLE] = {};
+  week.forEach(([ago, vals]) => { data.log[EXAMPLE][daysAgo(ago)] = Object.assign(blank(), vals); });
+  if (!data.pitchers.includes(EXAMPLE)) data.pitchers.unshift(EXAMPLE);
+  data.current = EXAMPLE;
+  save();
+}
+if (!data.pitchers.length && !data.seeded) { data.seeded = true; loadExample(); }
+let current = data.pitchers.includes(data.current) ? data.current : (data.pitchers[0] || "");
+
 function renderChips() {
-  const box = $("chips");
-  box.innerHTML = data.pitchers.map(n =>
-    `<button class="chip${n === current ? " active" : ""}" data-n="${esc(n)}">${esc(n)}</button>`).join("");
+  $("chips").innerHTML = data.pitchers.map(n =>
+    `<button class="chip${n === current ? " active" : ""}" data-n="${esc(n)}">${esc(n)}${n === EXAMPLE ? '<span class="tag">EXAMPLE</span>' : ""}</button>`).join("");
   const has = !!current;
   $("tracker").classList.toggle("hidden", !has);
   $("empty").classList.toggle("hidden", has);
+  $("removeBtn").classList.toggle("hidden", !has);
 }
 
 function renderThrows() {
@@ -256,7 +300,7 @@ function renderSummary() {
   $("officialN").textContent = official;
   $("actualN").textContent = actual;
   const hidden = actual - official;
-  $("hiddenNote").textContent = hidden > 0 ? `${hidden} throws today aren't in the official count.` : "";
+  $("hiddenNote").textContent = hidden > 0 ? `⚾ ${hidden} throws today aren't in the official count.` : "";
 
   const days = data.log[current] || {};
   const prev = Object.keys(days).filter(d => d < date).map(d => total(days[d])).filter(n => n > 0);
@@ -284,18 +328,18 @@ function renderSummary() {
 
 function renderWeek() {
   const end = new Date(dateIn.value + "T12:00:00");
-  let rows = "", sum = 0, any = false;
+  let rows = "", sum = 0, sumGame = 0, any = false;
   for (let i = 6; i >= 0; i--) {
     const d = new Date(end); d.setDate(end.getDate() - i);
     const e = entry(current, dayStr(d), false) || blank();
-    const t = total(e); sum += t; if (t) any = true;
+    const t = total(e); sum += t; sumGame += e.game; if (t) any = true;
     const label = d.toLocaleDateString(undefined, { weekday: "short", month: "numeric", day: "numeric" });
     const other = e.warmup + e.bullpen + e.pregame + e.lesson;
-    rows += `<tr><td>${label}</td><td>${other}</td><td>${e.game}</td><td>${e.intensity || "–"}</td><td><strong>${t}</strong></td></tr>`;
+    rows += `<tr${i === 0 ? ' class="today"' : ""}><td>${label}</td><td>${other}</td><td>${e.game}</td><td>${e.intensity || "–"}</td><td><strong>${t}</strong></td></tr>`;
   }
   $("week").innerHTML = any
     ? `<thead><tr><th>Day</th><th>Practice / lesson</th><th>Game</th><th>Intensity</th><th>Total</th></tr></thead>
-       <tbody>${rows}</tbody><tfoot><tr><td>Week total</td><td></td><td></td><td></td><td>${sum}</td></tr></tfoot>`
+       <tbody>${rows}</tbody><tfoot><tr><td>Week</td><td>${sum - sumGame}</td><td>${sumGame}</td><td></td><td>${sum}</td></tr></tfoot>`
     : `<tbody><tr><td class="empty" colspan="5">No throws logged this week yet.</td></tr></tbody>`;
 }
 
@@ -316,6 +360,16 @@ $("addBtn").addEventListener("click", () => {
   save(); renderAll();
 });
 $("newName").addEventListener("keydown", e => { if (e.key === "Enter") $("addBtn").click(); });
+$("exampleBtn").addEventListener("click", () => {
+  loadExample(); current = EXAMPLE; dateIn.value = dayStr(); renderAll();
+});
+$("removeBtn").addEventListener("click", () => {
+  if (!current) return;
+  data.pitchers = data.pitchers.filter(n => n !== current);
+  delete data.log[current];
+  current = data.pitchers[0] || ""; data.current = current;
+  save(); renderAll();
+});
 
 $("throws").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
