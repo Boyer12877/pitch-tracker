@@ -6,22 +6,30 @@
 <title>Carson Boyer · Pitch Tracker · BMIS 235 Final</title>
 <style>
   :root {
-    --rust: #b5532f; --rust-dark: #9a4426; --ink: #1d1d22; --dark: #2b2b30; --gray: #6b6b74; --line: #e4e1dc;
-    --bg-out: #2b2b30; --page: #ffffff; --soft: #f6f3ef;
+    --rust: #c8102e; --rust-dark: #9e0c24; --ink: #15213a; --dark: #0e1f3d; --gray: #5f6672; --line: #e6ddd0;
+    --dirt: #a8673a; --grass: #2f6b34; --grass2: #377a3c; --page: #fffdf8; --soft: #f3e4d3;
     --board: #12301a; --board-text: #ffd34d;
     --ok-bg: #e3f3e5; --ok: #1f6b35; --warn-bg: #fff2cc; --warn: #7a5600; --bad-bg: #fde0e0; --bad: #a11212;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg-out); color: var(--ink); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
-  .page { max-width: 1100px; margin: 0 auto; background: var(--page); min-height: 100vh; padding: 48px 56px 0; display: flex; flex-direction: column; }
-  @media (max-width: 700px) { .page { padding: 28px 20px 0; } }
+  body {
+    margin: 0; color: var(--ink); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5;
+    /* mowed outfield stripes */
+    background: repeating-linear-gradient(90deg, var(--grass) 0 80px, var(--grass2) 80px 160px) fixed;
+  }
+  .page { max-width: 1100px; margin: 0 auto; background: var(--page); min-height: 100vh; padding: 40px 56px 0; display: flex; flex-direction: column;
+    border-left: 10px solid var(--dirt); border-right: 10px solid var(--dirt); box-shadow: 0 0 40px rgba(0,0,0,.35); }
+  @media (max-width: 700px) { .page { padding: 24px 16px 0; border-width: 0; } }
 
-  /* Slide header */
-  .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; border-bottom: 3px solid var(--ink); padding-bottom: 8px; margin-bottom: 36px; }
-  .top h1 { margin: 0; font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 900; letter-spacing: -1px; line-height: 1.05; display: flex; align-items: center; gap: 14px; }
-  .top h1 svg { width: .8em; height: .8em; flex-shrink: 0; }
-  .top .course { color: var(--gray); font-weight: 700; font-size: 1.05rem; }
-  .back { display: inline-block; color: var(--rust); font-weight: 800; text-decoration: none; margin-bottom: 22px; }
+  /* Slide header = scoreboard */
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    background: var(--dark); color: #fff; border-radius: 14px; padding: 18px 24px; margin-bottom: 34px;
+    border-bottom: 8px solid var(--dirt); box-shadow: inset 0 0 0 3px rgba(255,255,255,.08); }
+  .top h1 { margin: 0; font-size: clamp(2.1rem, 5vw, 3.2rem); font-weight: 900; letter-spacing: 1px; line-height: 1.05; display: flex; align-items: center; gap: 14px; text-transform: uppercase; }
+  .top h1 svg { width: .85em; height: .85em; flex-shrink: 0; }
+  .top .course { color: #ffd34d; font-weight: 800; font-size: 1rem; font-family: "Courier New", ui-monospace, monospace; letter-spacing: 1px; text-transform: uppercase;
+    background: #000; padding: 6px 12px; border-radius: 6px; }
+  .back { display: inline-block; color: var(--rust); font-weight: 800; text-decoration: none; margin-bottom: 18px; text-transform: uppercase; letter-spacing: .5px; font-size: .9rem; }
   .back:hover { text-decoration: underline; }
 
   .slide { display: none; flex: 1; }
@@ -30,25 +38,32 @@
   /* Home slide */
   .home-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: start; }
   @media (max-width: 800px) { .home-grid { grid-template-columns: 1fr; } }
-  .prompt { border-left: 5px solid var(--rust); padding: 4px 0 4px 18px; margin-bottom: 22px; }
-  .prompt .label { color: var(--rust); font-weight: 800; font-size: .95rem; }
+  /* red stitching down the side of each prompt */
+  .prompt { border-left: 5px dashed var(--rust); padding: 4px 0 4px 18px; margin-bottom: 22px; }
+  .prompt .label { color: var(--rust); font-weight: 900; font-size: .9rem; text-transform: uppercase; letter-spacing: .8px; }
   .prompt p { margin: 4px 0 0; font-size: 1.12rem; }
   .placeholder { color: #9a9aa2; font-style: italic; }
 
   .cards { display: grid; gap: 18px; }
-  .card { display: block; text-decoration: none; color: #fff; border-radius: 14px; padding: 24px 26px; transition: transform .12s, box-shadow .12s; }
-  .card:hover, .card:focus { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,.22); outline: none; }
+  .card { position: relative; overflow: hidden; display: block; text-decoration: none; color: #fff; border-radius: 14px; padding: 24px 26px; transition: transform .12s, box-shadow .12s;
+    outline: 3px dashed rgba(255,255,255,.55); outline-offset: -10px; }
+  .card:hover, .card:focus { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,.3); }
   .card.solution { background: var(--rust); }
   .card.takeaways { background: var(--dark); }
-  .card .kicker { font-weight: 800; font-size: .85rem; opacity: .85; }
-  .card .title { font-size: 2rem; font-weight: 900; margin: 2px 0 6px; }
+  .card .bg-ball { position: absolute; right: -28px; bottom: -28px; width: 120px; height: 120px; opacity: .18; }
+  .card .kicker { font-weight: 800; font-size: .8rem; opacity: .9; text-transform: uppercase; letter-spacing: 1.5px; }
+  .card .title { font-size: 2rem; font-weight: 900; margin: 2px 0 6px; text-transform: uppercase; letter-spacing: .5px; }
+
+  /* infield strip under the cover prompts */
+  .infield { margin-top: 26px; background: var(--dirt); color: #fff; border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; font-weight: 800; }
+  .infield .plate { width: 30px; height: 30px; flex-shrink: 0; }
   .card .desc { font-size: 1.02rem; opacity: .95; }
 
   /* Solution slide */
   .intro { font-size: 1.1rem; margin: 0 0 8px; }
   .step { border: 2px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 14px; background: #fff; }
   .step-title { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; margin-bottom: 12px; }
-  .base { width: 24px; height: 24px; background: var(--rust); color: #fff; transform: rotate(45deg); border-radius: 4px; display: grid; place-items: center; flex-shrink: 0; margin: 0 4px; }
+  .base { width: 24px; height: 24px; background: var(--dark); color: #fff; transform: rotate(45deg); border-radius: 4px; display: grid; place-items: center; flex-shrink: 0; margin: 0 4px; }
   .base span { transform: rotate(-45deg); font-size: .8rem; font-weight: 800; }
   .hint { color: var(--gray); font-size: .88rem; margin: -6px 0 10px 42px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
@@ -105,10 +120,12 @@
   .empty { color: var(--gray); font-style: italic; text-align: center; padding: 10px 0; }
   .hidden { display: none !important; }
 
-  .results { margin-top: 40px; padding-top: 24px; border-top: 3px solid var(--ink); }
-  .results h2 { margin: 0 0 18px; font-size: 1.8rem; font-weight: 900; }
+  .results { margin-top: 40px; }
+  .results h2 { margin: 0 0 18px; font-size: 1.5rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px;
+    background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 10px; border-bottom: 6px solid var(--dirt); }
 
-  footer { text-align: center; color: var(--gray); font-weight: 700; padding: 28px 0; margin-top: 48px; border-top: 1px solid var(--line); }
+  footer { text-align: center; color: #fff; font-weight: 800; padding: 22px 0; margin: 48px -56px 0; background: var(--dirt); letter-spacing: 1px; text-transform: uppercase; }
+  @media (max-width: 700px) { footer { margin: 40px -16px 0; } }
 </style>
 </head>
 <body>
@@ -116,7 +133,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="ball" viewBox="0 0 40 40">
-      <circle cx="20" cy="20" r="18" fill="#fff" stroke="#1d1d22" stroke-width="2.5"/>
+      <circle cx="20" cy="20" r="18" fill="#fff" stroke="#d9d2c5" stroke-width="2"/>
       <path d="M9 6 C15 14 15 26 9 34" fill="none" stroke="#c8102e" stroke-width="2.2" stroke-dasharray="3 2.5"/>
       <path d="M31 6 C25 14 25 26 31 34" fill="none" stroke="#c8102e" stroke-width="2.2" stroke-dasharray="3 2.5"/>
     </symbol>
@@ -145,17 +162,23 @@
           <div class="label">What "fixed" looks like</div>
           <p>Parents can now share with coaches a pitcher's total throws not just a game count that disregards other strains.</p>
         </div>
+        <div class="infield">
+          <svg class="plate" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 3 H27 V16 L15 27 L3 16 Z" fill="#fff" stroke="#15213a" stroke-width="2"/></svg>
+          Pitch Tracker: count every throw, not just the game pitches.
+        </div>
       </div>
       <div class="cards">
         <a class="card solution" href="#solution">
           <div class="kicker">Card 1</div>
           <div class="title">The solution →</div>
-          <div class="desc">Pitch Tracker: count every throw, not just the game pitches.</div>
+          <div class="desc">Open the live tracker and see a pitcher's real workload.</div>
+          <svg class="bg-ball" aria-hidden="true"><use href="#ball"/></svg>
         </a>
         <a class="card takeaways" href="#takeaways">
           <div class="kicker">Card 2</div>
           <div class="title">Takeaways →</div>
           <div class="desc">What I learned, and what was hardest.</div>
+          <svg class="bg-ball" aria-hidden="true"><use href="#ball"/></svg>
         </a>
       </div>
     </div>
@@ -248,7 +271,7 @@
   <section class="slide" id="takeaways">
     <a class="back" href="#home">← Back to home</a>
     <div class="top">
-      <h1>Takeaways</h1>
+      <h1><svg aria-hidden="true"><use href="#ball"/></svg>Takeaways</h1>
       <span class="course">Carson Boyer · BMIS 235</span>
     </div>
     <div class="prompt">
