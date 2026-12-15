@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitch Tracker</title>
+<style>
+  :root {
+    --navy: #13294b; --red: #c8102e; --bg: #f5f6f8; --card: #ffffff;
+    --text: #1d2433; --muted: #5b6475; --line: #dde1e8;
+    --ok: #2e7d32; --warn-bg: #fff4d6; --warn: #8a6100; --bad-bg: #fde3e3; --bad: #a11212;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; padding: 20px 16px; text-align: center; }
+  header h1 { margin: 0; font-size: 1.7rem; }
+  header p { margin: 4px 0 0; opacity: .85; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+  h2 { margin: 0 0 12px; color: var(--navy); font-size: 1.3rem; }
+  h3 { margin: 18px 0 8px; font-size: 1.05rem; }
+  .placeholder { color: var(--muted); font-style: italic; }
+  label { font-weight: 600; font-size: .9rem; display: block; margin-bottom: 4px; }
+  input, select { font-size: 1rem; padding: 10px; border: 1px solid var(--line); border-radius: 8px; width: 100%; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 180px; }
+  button { font-size: 1rem; border: none; border-radius: 10px; cursor: pointer; padding: 10px 14px; }
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-light { background: #eef0f4; color: var(--text); }
+  .addrow { display: flex; gap: 8px; margin-top: 8px; }
+  .addrow input { flex: 1; }
+  .throws { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 8px; }
+  .throw { border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
+  .throw .name { font-weight: 700; }
+  .throw .count { font-size: 2rem; font-weight: 800; color: var(--navy); }
+  .throw .btns { display: flex; gap: 6px; justify-content: center; }
+  .throw .btns button { flex: 1; padding: 14px 0; font-weight: 700; }
+  .plus { background: var(--navy); color: #fff; }
+  .plus5 { background: #3a5584; color: #fff; }
+  .minus { background: #eef0f4; color: var(--text); }
+  .compare { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .stat { flex: 1 1 150px; border-radius: 10px; padding: 12px; text-align: center; background: #eef0f4; }
+  .stat .n { font-size: 2rem; font-weight: 800; }
+  .stat.actual { background: var(--navy); color: #fff; }
+  .alert { margin-top: 12px; padding: 12px; border-radius: 10px; font-weight: 600; }
+  .alert.ok { background: #e6f4ea; color: var(--ok); }
+  .alert.warn { background: var(--warn-bg); color: var(--warn); }
+  .alert.bad { background: var(--bad-bg); color: var(--bad); }
+  .note { font-size: .82rem; color: var(--muted); margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 8px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: center; }
+  th:first-child, td:first-child { text-align: left; }
+  tfoot td { font-weight: 700; }
+  .hidden { display: none; }
+  footer { text-align: center; padding: 20px; color: var(--muted); font-size: .95rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Pitch Tracker</h1>
+  <p>Count every throw, not just the game pitches.</p>
+</header>
+
+<main>
+
+  <!-- 1. THE PROBLEM — write these three lines yourself -->
+  <section id="problem">
+    <h2>The Problem</h2>
+    <p><strong>The problem:</strong> <span class="placeholder">[Write in your own words: what's slow, broken, or missing, and for whom.]</span></p>
+    <p><strong>How I know it's real:</strong> <span class="placeholder">[Write in your own words: how you found it and how you know it's real.]</span></p>
+    <p><strong>What "fixed" looks like:</strong> <span class="placeholder">[Write in your own words: what fixed looks like.]</span></p>
+  </section>
+
+  <!-- 2. THE SOLUTION -->
+  <section id="solution">
+    <h2>The Solution</h2>
+    <p>A throw tracker for youth coaches. Tap to log warm-up, bullpen, pregame, and lesson throws, add the game pitch count, and see each pitcher's real total next to the official count.</p>
+
+    <div class="row">
+      <div>
+        <label for="pitcher">Pitcher</label>
+        <select id="pitcher"></select>
+      </div>
+      <div>
+        <label for="date">Date</label>
+        <input type="date" id="date">
+      </div>
+    </div>
+    <div class="addrow">
+      <input id="newName" placeholder="Add pitcher (first name or initials)" maxlength="20">
+      <button class="btn-primary" id="addBtn">Add</button>
+    </div>
+
+    <div id="tracker" class="hidden">
+      <h3>Tap to log throws</h3>
+      <div class="throws" id="throws"></div>
+
+      <div style="margin-top:14px">
+        <label for="game">Official game pitch count (from GameChanger)</label>
+        <input type="number" id="game" min="0" inputmode="numeric" placeholder="0">
+      </div>
+
+      <div class="compare">
+        <div class="stat"><div>Official count</div><div class="n" id="officialN">0</div></div>
+        <div class="stat actual"><div>Actual throws</div><div class="n" id="actualN">0</div></div>
+      </div>
+      <div class="alert" id="alert"></div>
+      <p class="note">The warning compares today with this pitcher's own average on their previous logged days. It's a workload heads-up, not medical advice.</p>
+
+      <h3>Last 7 days</h3>
+      <div style="overflow-x:auto"><table id="week"></table></div>
+    </div>
+    <p id="empty" class="placeholder">Add a pitcher to start tracking.</p>
+  </section>
+
+  <!-- 3. DID IT WORK? — fill in after testing with a teammate -->
+  <section id="results">
+    <h2>Did it work?</h2>
+    <p><strong>Who used it:</strong> <span class="placeholder">[Who tested it and how.]</span></p>
+    <p><strong>Did it fix the problem:</strong> <span class="placeholder">[What happened when they used it.]</span></p>
+    <p><strong>What I changed after testing:</strong> <span class="placeholder">[The change you made based on their feedback.]</span></p>
+  </section>
+
+</main>
+
+<footer>Built by Carson Boyer</footer>
+
+<script>
+const TYPES = [
+  { key: "warmup",  label: "Warm-up" },
+  { key: "bullpen", label: "Bullpen" },
+  { key: "pregame", label: "Pregame" },
+  { key: "lesson",  label: "Lesson" }
+];
+const KEY = "pitchTracker_v1";
+
+let data = { pitchers: [], log: {} };
+try {
+  const saved = localStorage.getItem(KEY);
+  if (saved) data = JSON.parse(saved);
+} catch (e) {}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+}
+
+const $ = id => document.getElementById(id);
+const pitcherSel = $("pitcher"), dateIn = $("date"), gameIn = $("game");
+
+function todayStr(d = new Date()) {
+  const off = d.getTimezoneOffset();
+  return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
+}
+dateIn.value = todayStr();
+
+function entry(name, date, create) {
+  if (!data.log[name]) { if (!create) return null; data.log[name] = {}; }
+  if (!data.log[name][date]) {
+    if (!create) return null;
+    data.log[name][date] = { warmup: 0, bullpen: 0, pregame: 0, lesson: 0, game: 0 };
+  }
+  return data.log[name][date];
+}
+function total(e) {
+  return e ? e.warmup + e.bullpen + e.pregame + e.lesson + e.game : 0;
+}
+
+function renderPitchers() {
+  const current = pitcherSel.value;
+  pitcherSel.innerHTML = "";
+  data.pitchers.forEach(n => {
+    const o = document.createElement("option");
+    o.value = n; o.textContent = n;
+    pitcherSel.appendChild(o);
+  });
+  if (data.pitchers.includes(current)) pitcherSel.value = current;
+  const has = data.pitchers.length > 0;
+  $("tracker").classList.toggle("hidden", !has);
+  $("empty").classList.toggle("hidden", has);
+}
+
+function renderThrows() {
+  const box = $("throws");
+  box.innerHTML = "";
+  const e = entry(pitcherSel.value, dateIn.value, false);
+  TYPES.forEach(t => {
+    const div = document.createElement("div");
+    div.className = "throw";
+    div.innerHTML =
+      `<div class="name">${t.label}</div>
+       <div class="count">${e ? e[t.key] : 0}</div>
+       <div class="btns">
+         <button class="minus" data-k="${t.key}" data-d="-1" aria-label="Remove one ${t.label} throw">−1</button>
+         <button class="plus"  data-k="${t.key}" data-d="1"  aria-label="Add one ${t.label} throw">+1</button>
+         <button class="plus5" data-k="${t.key}" data-d="5"  aria-label="Add five ${t.label} throws">+5</button>
+       </div>`;
+    box.appendChild(div);
+  });
+}
+
+function renderSummary() {
+  const name = pitcherSel.value, date = dateIn.value;
+  const e = entry(name, date, false);
+  const official = e ? e.game : 0;
+  const actual = total(e);
+  gameIn.value = e && e.game ? e.game : "";
+  $("officialN").textContent = official;
+  $("actualN").textContent = actual;
+
+  // Average of this pitcher's previous logged days
+  const days = data.log[name] || {};
+  const prev = Object.keys(days).filter(d => d < date).map(d => total(days[d])).filter(n => n > 0);
+  const a = $("alert");
+  if (actual === 0) {
+    a.className = "alert"; a.textContent = ""; a.style.display = "none"; return;
+  }
+  a.style.display = "block";
+  if (prev.length === 0) {
+    a.className = "alert ok";
+    a.textContent = "First logged day for this pitcher. Their normal load will build up as you track more days.";
+    return;
+  }
+  const avg = prev.reduce((s, n) => s + n, 0) / prev.length;
+  const pct = Math.round((actual / avg - 1) * 100);
+  if (pct >= 50) {
+    a.className = "alert bad";
+    a.textContent = `Well above usual: ${actual} throws today vs. an average of ${Math.round(avg)} (+${pct}%).`;
+  } else if (pct >= 25) {
+    a.className = "alert warn";
+    a.textContent = `Higher than usual: ${actual} throws today vs. an average of ${Math.round(avg)} (+${pct}%).`;
+  } else {
+    a.className = "alert ok";
+    a.textContent = `Within normal range: ${actual} throws today vs. an average of ${Math.round(avg)}.`;
+  }
+}
+
+function renderWeek() {
+  const name = pitcherSel.value;
+  const end = new Date(dateIn.value + "T12:00:00");
+  let rows = "", sums = { warmup: 0, bullpen: 0, pregame: 0, lesson: 0, game: 0, all: 0 };
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(end); d.setDate(end.getDate() - i);
+    const ds = todayStr(d);
+    const e = entry(name, ds, false) || { warmup: 0, bullpen: 0, pregame: 0, lesson: 0, game: 0 };
+    const t = total(e);
+    ["warmup", "bullpen", "pregame", "lesson", "game"].forEach(k => sums[k] += e[k]);
+    sums.all += t;
+    const label = d.toLocaleDateString(undefined, { weekday: "short", month: "numeric", day: "numeric" });
+    rows += `<tr><td>${label}</td><td>${e.warmup}</td><td>${e.bullpen}</td><td>${e.pregame}</td><td>${e.lesson}</td><td>${e.game}</td><td><strong>${t}</strong></td></tr>`;
+  }
+  $("week").innerHTML =
+    `<thead><tr><th>Day</th><th>Warm-up</th><th>Bullpen</th><th>Pregame</th><th>Lesson</th><th>Game</th><th>Total</th></tr></thead>
+     <tbody>${rows}</tbody>
+     <tfoot><tr><td>Week</td><td>${sums.warmup}</td><td>${sums.bullpen}</td><td>${sums.pregame}</td><td>${sums.lesson}</td><td>${sums.game}</td><td>${sums.all}</td></tr></tfoot>`;
+}
+
+function renderAll() {
+  renderPitchers();
+  if (!pitcherSel.value) return;
+  renderThrows(); renderSummary(); renderWeek();
+}
+
+$("addBtn").addEventListener("click", () => {
+  const n = $("newName").value.trim();
+  if (!n) return;
+  if (!data.pitchers.includes(n)) data.pitchers.push(n);
+  $("newName").value = "";
+  save(); renderPitchers(); pitcherSel.value = n; renderAll();
+});
+$("newName").addEventListener("keydown", e => { if (e.key === "Enter") $("addBtn").click(); });
+
+$("throws").addEventListener("click", ev => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  const e = entry(pitcherSel.value, dateIn.value, true);
+  e[b.dataset.k] = Math.max(0, e[b.dataset.k] + Number(b.dataset.d));
+  save(); renderThrows(); renderSummary(); renderWeek();
+});
+
+gameIn.addEventListener("input", () => {
+  const e = entry(pitcherSel.value, dateIn.value, true);
+  e.game = Math.max(0, parseInt(gameIn.value, 10) || 0);
+  save();
+  const v = gameIn.value;
+  renderSummary(); renderWeek();
+  gameIn.value = v;
+});
+
+pitcherSel.addEventListener("change", renderAll);
+dateIn.addEventListener("change", renderAll);
+
+renderAll();
+</script>
+</body>
+</html>
