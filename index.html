@@ -6,120 +6,179 @@
 <title>Pitch Tracker</title>
 <style>
   :root {
-    --navy: #13294b; --red: #c8102e; --bg: #f5f6f8; --card: #ffffff;
-    --text: #1d2433; --muted: #5b6475; --line: #dde1e8;
-    --ok: #2e7d32; --warn-bg: #fff4d6; --warn: #8a6100; --bad-bg: #fde3e3; --bad: #a11212;
+    --navy: #0f2240; --navy2: #1c3a66; --accent: #e8a317; --bg: #eef1f6; --card: #ffffff;
+    --text: #18202e; --muted: #5d6779; --line: #dfe4ec;
+    --ok-bg: #e5f5ea; --ok: #1f6b35; --warn-bg: #fff3d1; --warn: #7a5600; --bad-bg: #fde2e2; --bad: #9c1414;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
-  header { background: var(--navy); color: #fff; padding: 20px 16px; text-align: center; }
-  header h1 { margin: 0; font-size: 1.7rem; }
-  header p { margin: 4px 0 0; opacity: .85; }
-  main { max-width: 760px; margin: 0 auto; padding: 16px; }
-  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
-  h2 { margin: 0 0 12px; color: var(--navy); font-size: 1.3rem; }
-  h3 { margin: 18px 0 8px; font-size: 1.05rem; }
-  .placeholder { color: var(--muted); font-style: italic; }
-  label { font-weight: 600; font-size: .9rem; display: block; margin-bottom: 4px; }
-  input, select { font-size: 1rem; padding: 10px; border: 1px solid var(--line); border-radius: 8px; width: 100%; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; }
-  .row > div { flex: 1 1 180px; }
-  button { font-size: 1rem; border: none; border-radius: 10px; cursor: pointer; padding: 10px 14px; }
-  .btn-primary { background: var(--navy); color: #fff; }
-  .btn-light { background: #eef0f4; color: var(--text); }
-  .addrow { display: flex; gap: 8px; margin-top: 8px; }
-  .addrow input { flex: 1; }
-  .throws { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 8px; }
-  .throw { border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
-  .throw .name { font-weight: 700; }
-  .throw .count { font-size: 2rem; font-weight: 800; color: var(--navy); }
-  .throw .btns { display: flex; gap: 6px; justify-content: center; }
-  .throw .btns button { flex: 1; padding: 14px 0; font-weight: 700; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+
+  /* Header + nav */
+  header { background: linear-gradient(135deg, var(--navy), var(--navy2)); color: #fff; padding: 28px 16px 22px; text-align: center; }
+  header h1 { margin: 0; font-size: 2rem; letter-spacing: .5px; }
+  header p { margin: 6px 0 0; opacity: .85; }
+  nav { position: sticky; top: 0; z-index: 10; background: var(--navy); display: flex; justify-content: center; gap: 6px; padding: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  nav a { color: #fff; text-decoration: none; font-weight: 600; font-size: .95rem; padding: 8px 14px; border-radius: 999px; }
+  nav a:hover, nav a:focus { background: rgba(255,255,255,.15); }
+
+  main { max-width: 780px; margin: 0 auto; padding: 20px 16px; }
+  section { background: var(--card); border-radius: 16px; padding: 22px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(15,34,64,.08); scroll-margin-top: 60px; }
+  h2 { margin: 0 0 14px; color: var(--navy); font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
+  h2::before { content: ""; width: 6px; height: 24px; background: var(--accent); border-radius: 3px; }
+  .problem p { margin: 0 0 12px; font-size: 1.02rem; }
+  .problem strong { color: var(--navy); }
+  .problem p:last-child { margin-bottom: 0; }
+
+  /* Steps */
+  .step { border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 14px; }
+  .step-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; margin-bottom: 12px; }
+  .num { width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: .9rem; flex-shrink: 0; }
+  .hint { color: var(--muted); font-size: .88rem; margin: -6px 0 10px 38px; }
+
+  /* Pitcher chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .chip { border: 2px solid var(--line); background: #f7f9fc; color: var(--text); padding: 8px 16px; border-radius: 999px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  .chip.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .addrow { display: flex; gap: 8px; }
+  input { font-size: 1rem; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; width: 100%; font-family: inherit; }
+  .btn { font-size: 1rem; border: none; border-radius: 10px; cursor: pointer; padding: 10px 18px; font-weight: 700; background: var(--navy); color: #fff; }
+  .daterow { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .daterow label { font-weight: 600; white-space: nowrap; }
+  .daterow input { max-width: 200px; }
+
+  /* Throw counters */
+  .throws { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 640px) { .throws { grid-template-columns: repeat(4, 1fr); } }
+  .throw { background: #f7f9fc; border-radius: 12px; padding: 12px 8px; text-align: center; }
+  .throw .name { font-weight: 700; font-size: .95rem; }
+  .throw .count { font-size: 2.2rem; font-weight: 800; color: var(--navy); line-height: 1.2; }
+  .throw .btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-top: 6px; }
+  .throw .btns button { border: none; border-radius: 8px; padding: 12px 0; font-size: 1rem; font-weight: 700; cursor: pointer; }
+  .minus { background: #e3e7ee; color: var(--text); }
   .plus { background: var(--navy); color: #fff; }
-  .plus5 { background: #3a5584; color: #fff; }
-  .minus { background: #eef0f4; color: var(--text); }
-  .compare { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-  .stat { flex: 1 1 150px; border-radius: 10px; padding: 12px; text-align: center; background: #eef0f4; }
-  .stat .n { font-size: 2rem; font-weight: 800; }
+  .plus5 { background: var(--navy2); color: #fff; }
+  .game { margin-top: 12px; }
+  .game label { font-weight: 600; display: block; margin-bottom: 4px; }
+
+  /* Intensity */
+  .seg { display: flex; gap: 8px; flex-wrap: wrap; }
+  .seg button { flex: 1 1 100px; border: 2px solid var(--line); background: #f7f9fc; padding: 12px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; color: var(--text); }
+  .seg button.active[data-i="Light"] { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .seg button.active[data-i="Moderate"] { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+  .seg button.active[data-i="Hard"] { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+
+  /* Results */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { border-radius: 12px; padding: 14px; text-align: center; background: #f0f3f8; }
+  .stat .label { font-size: .9rem; font-weight: 600; }
+  .stat .n { font-size: 2.4rem; font-weight: 800; line-height: 1.1; }
   .stat.actual { background: var(--navy); color: #fff; }
-  .alert { margin-top: 12px; padding: 12px; border-radius: 10px; font-weight: 600; }
-  .alert.ok { background: #e6f4ea; color: var(--ok); }
+  .hidden-note { text-align: center; color: var(--muted); font-size: .92rem; margin-top: 8px; }
+  .alert { margin-top: 12px; padding: 12px 14px; border-radius: 10px; font-weight: 600; }
+  .alert.ok { background: var(--ok-bg); color: var(--ok); }
   .alert.warn { background: var(--warn-bg); color: var(--warn); }
   .alert.bad { background: var(--bad-bg); color: var(--bad); }
-  .note { font-size: .82rem; color: var(--muted); margin-top: 6px; }
-  table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 8px; }
-  th, td { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: center; }
+  .note { font-size: .82rem; color: var(--muted); margin-top: 8px; }
+  h3 { margin: 18px 0 6px; font-size: 1rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 4px; text-align: center; }
+  th { color: var(--muted); font-weight: 600; }
   th:first-child, td:first-child { text-align: left; }
-  tfoot td { font-weight: 700; }
+  tfoot td { font-weight: 800; }
+  .empty { color: var(--muted); font-style: italic; text-align: center; padding: 10px 0; }
   .hidden { display: none; }
-  footer { text-align: center; padding: 20px; color: var(--muted); font-size: .95rem; }
+
+  .results p { margin: 0 0 12px; }
+  .results strong { color: var(--navy); }
+  .placeholder { color: var(--muted); font-style: italic; }
+  footer { text-align: center; padding: 24px; color: var(--muted); font-size: .95rem; }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>Pitch Tracker</h1>
+  <h1>⚾ Pitch Tracker</h1>
   <p>Count every throw, not just the game pitches.</p>
 </header>
+<nav>
+  <a href="#problem">Problem</a>
+  <a href="#solution">Tracker</a>
+  <a href="#results">Did it work?</a>
+</nav>
 
 <main>
 
-  <!-- 1. THE PROBLEM — write these three lines yourself -->
-  <section id="problem">
+  <!-- 1. THE PROBLEM (written by Carson) -->
+  <section id="problem" class="problem">
     <h2>The Problem</h2>
-    <p><strong>The problem:</strong> <span class="placeholder">[Write in your own words: what's slow, broken, or missing, and for whom.]</span></p>
-    <p><strong>How I know it's real:</strong> <span class="placeholder">[Write in your own words: how you found it and how you know it's real.]</span></p>
-    <p><strong>What "fixed" looks like:</strong> <span class="placeholder">[Write in your own words: what fixed looks like.]</span></p>
+    <p><strong>The problem:</strong> Youth pitchers often get overworked which leads to issues such as injury. Players juggle practices, private lessons, and games without real communication on workload or a trackable way to manage stress. Without proper management, pitchers may blow past safe workload limits before parents or coaches recognize the warning signs.</p>
+    <p><strong>How I know it's real:</strong> The parents of these youth players weren't even aware it could be an issue. I have also experienced arm pain when I was younger without knowing there could be a solution.</p>
+    <p><strong>What "fixed" looks like:</strong> Parents can now share with coaches a pitcher's total throws not just a game count that disregards other strains.</p>
   </section>
 
   <!-- 2. THE SOLUTION -->
   <section id="solution">
     <h2>The Solution</h2>
-    <p>A throw tracker for youth coaches. Tap to log warm-up, bullpen, pregame, and lesson throws, add the game pitch count, and see each pitcher's real total next to the official count.</p>
+    <p>A throw tracker for youth coaches and parents. Log every throw from warm-ups, bullpens, pregame, and lessons, add the game pitch count, and see a pitcher's real workload next to the official count.</p>
 
-    <div class="row">
-      <div>
-        <label for="pitcher">Pitcher</label>
-        <select id="pitcher"></select>
+    <div class="step">
+      <div class="step-title"><span class="num">1</span> Choose a pitcher</div>
+      <div class="chips" id="chips"></div>
+      <div class="addrow">
+        <input id="newName" placeholder="Add a pitcher (first name or initials)" maxlength="20" aria-label="New pitcher name">
+        <button class="btn" id="addBtn">Add</button>
       </div>
-      <div>
+      <div class="daterow">
         <label for="date">Date</label>
         <input type="date" id="date">
       </div>
     </div>
-    <div class="addrow">
-      <input id="newName" placeholder="Add pitcher (first name or initials)" maxlength="20">
-      <button class="btn-primary" id="addBtn">Add</button>
-    </div>
 
     <div id="tracker" class="hidden">
-      <h3>Tap to log throws</h3>
-      <div class="throws" id="throws"></div>
-
-      <div style="margin-top:14px">
-        <label for="game">Official game pitch count (from GameChanger)</label>
-        <input type="number" id="game" min="0" inputmode="numeric" placeholder="0">
+      <div class="step">
+        <div class="step-title"><span class="num">2</span> Tap to log throws</div>
+        <p class="hint">Tap +1 for each throw, or +5 for a batch.</p>
+        <div class="throws" id="throws"></div>
+        <div class="game">
+          <label for="game">Official game pitch count (from GameChanger)</label>
+          <input type="number" id="game" min="0" inputmode="numeric" placeholder="0">
+        </div>
       </div>
 
-      <div class="compare">
-        <div class="stat"><div>Official count</div><div class="n" id="officialN">0</div></div>
-        <div class="stat actual"><div>Actual throws</div><div class="n" id="actualN">0</div></div>
+      <div class="step">
+        <div class="step-title"><span class="num">3</span> How hard did they throw?</div>
+        <div class="seg" id="intensity">
+          <button data-i="Light">Light</button>
+          <button data-i="Moderate">Moderate</button>
+          <button data-i="Hard">Hard</button>
+        </div>
       </div>
-      <div class="alert" id="alert"></div>
-      <p class="note">The warning compares today with this pitcher's own average on their previous logged days. It's a workload heads-up, not medical advice.</p>
 
-      <h3>Last 7 days</h3>
-      <div style="overflow-x:auto"><table id="week"></table></div>
+      <div class="step">
+        <div class="step-title"><span class="num">4</span> Today's workload</div>
+        <div class="compare">
+          <div class="stat"><div class="label">Official count</div><div class="n" id="officialN">0</div></div>
+          <div class="stat actual"><div class="label">Actual throws</div><div class="n" id="actualN">0</div></div>
+        </div>
+        <div class="hidden-note" id="hiddenNote"></div>
+        <div class="alert" id="alert"></div>
+        <p class="note">The warning compares today with this pitcher's own average on their previous logged days. It's a workload heads-up, not medical advice.</p>
+
+        <h3>Last 7 days</h3>
+        <div style="overflow-x:auto"><table id="week"></table></div>
+      </div>
     </div>
-    <p id="empty" class="placeholder">Add a pitcher to start tracking.</p>
+    <p id="empty" class="empty">Add a pitcher above to start tracking.</p>
   </section>
 
-  <!-- 3. DID IT WORK? — fill in after testing with a teammate -->
-  <section id="results">
+  <!-- 3. DID IT WORK? -->
+  <section id="results" class="results">
     <h2>Did it work?</h2>
-    <p><strong>Who used it:</strong> <span class="placeholder">[Who tested it and how.]</span></p>
-    <p><strong>Did it fix the problem:</strong> <span class="placeholder">[What happened when they used it.]</span></p>
-    <p><strong>What I changed after testing:</strong> <span class="placeholder">[The change you made based on their feedback.]</span></p>
+    <p><strong>Who used it:</strong> My teammate tested it on one of his students that he does lessons for.</p>
+    <p><strong>Did it fix the problem:</strong> He said the parents weren't even really aware that this could be a issue. He marked down how many throws they made and at what level of intensity.</p>
+    <p><strong>Feedback:</strong> He said the aesthetics weren't the best and it was a little hard to navigate.</p>
+    <p><strong>What I changed after testing:</strong> I cleaned up the design and added a step by step section as well as a menu in order to try and ease navigation. I also added a direct intensity measure since my teammate said they were monitoring it.</p>
   </section>
 
 </main>
@@ -135,159 +194,146 @@ const TYPES = [
 ];
 const KEY = "pitchTracker_v1";
 
-let data = { pitchers: [], log: {} };
+let data = { pitchers: [], log: {}, current: "" };
 try {
   const saved = localStorage.getItem(KEY);
-  if (saved) data = JSON.parse(saved);
+  if (saved) data = Object.assign(data, JSON.parse(saved));
 } catch (e) {}
-
-function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
-}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
 
 const $ = id => document.getElementById(id);
-const pitcherSel = $("pitcher"), dateIn = $("date"), gameIn = $("game");
+const dateIn = $("date"), gameIn = $("game");
+let current = data.pitchers.includes(data.current) ? data.current : (data.pitchers[0] || "");
 
-function todayStr(d = new Date()) {
-  const off = d.getTimezoneOffset();
-  return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
+function dayStr(d = new Date()) {
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
-dateIn.value = todayStr();
+dateIn.value = dayStr();
 
+function blank() { return { warmup: 0, bullpen: 0, pregame: 0, lesson: 0, game: 0, intensity: "" }; }
 function entry(name, date, create) {
   if (!data.log[name]) { if (!create) return null; data.log[name] = {}; }
-  if (!data.log[name][date]) {
-    if (!create) return null;
-    data.log[name][date] = { warmup: 0, bullpen: 0, pregame: 0, lesson: 0, game: 0 };
-  }
+  if (!data.log[name][date]) { if (!create) return null; data.log[name][date] = blank(); }
   return data.log[name][date];
 }
-function total(e) {
-  return e ? e.warmup + e.bullpen + e.pregame + e.lesson + e.game : 0;
-}
+function total(e) { return e ? e.warmup + e.bullpen + e.pregame + e.lesson + e.game : 0; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
-function renderPitchers() {
-  const current = pitcherSel.value;
-  pitcherSel.innerHTML = "";
-  data.pitchers.forEach(n => {
-    const o = document.createElement("option");
-    o.value = n; o.textContent = n;
-    pitcherSel.appendChild(o);
-  });
-  if (data.pitchers.includes(current)) pitcherSel.value = current;
-  const has = data.pitchers.length > 0;
+function renderChips() {
+  const box = $("chips");
+  box.innerHTML = data.pitchers.map(n =>
+    `<button class="chip${n === current ? " active" : ""}" data-n="${esc(n)}">${esc(n)}</button>`).join("");
+  const has = !!current;
   $("tracker").classList.toggle("hidden", !has);
   $("empty").classList.toggle("hidden", has);
 }
 
 function renderThrows() {
-  const box = $("throws");
-  box.innerHTML = "";
-  const e = entry(pitcherSel.value, dateIn.value, false);
-  TYPES.forEach(t => {
-    const div = document.createElement("div");
-    div.className = "throw";
-    div.innerHTML =
-      `<div class="name">${t.label}</div>
-       <div class="count">${e ? e[t.key] : 0}</div>
-       <div class="btns">
-         <button class="minus" data-k="${t.key}" data-d="-1" aria-label="Remove one ${t.label} throw">−1</button>
-         <button class="plus"  data-k="${t.key}" data-d="1"  aria-label="Add one ${t.label} throw">+1</button>
-         <button class="plus5" data-k="${t.key}" data-d="5"  aria-label="Add five ${t.label} throws">+5</button>
-       </div>`;
-    box.appendChild(div);
-  });
+  const e = entry(current, dateIn.value, false);
+  $("throws").innerHTML = TYPES.map(t => `
+    <div class="throw">
+      <div class="name">${t.label}</div>
+      <div class="count">${e ? e[t.key] : 0}</div>
+      <div class="btns">
+        <button class="minus" data-k="${t.key}" data-d="-1" aria-label="Remove one ${t.label} throw">−1</button>
+        <button class="plus"  data-k="${t.key}" data-d="1"  aria-label="Add one ${t.label} throw">+1</button>
+        <button class="plus5" data-k="${t.key}" data-d="5"  aria-label="Add five ${t.label} throws">+5</button>
+      </div>
+    </div>`).join("");
+  gameIn.value = e && e.game ? e.game : "";
+}
+
+function renderIntensity() {
+  const e = entry(current, dateIn.value, false);
+  const val = e ? e.intensity : "";
+  document.querySelectorAll("#intensity button").forEach(b => b.classList.toggle("active", b.dataset.i === val));
 }
 
 function renderSummary() {
-  const name = pitcherSel.value, date = dateIn.value;
-  const e = entry(name, date, false);
-  const official = e ? e.game : 0;
-  const actual = total(e);
-  gameIn.value = e && e.game ? e.game : "";
+  const date = dateIn.value;
+  const e = entry(current, date, false);
+  const official = e ? e.game : 0, actual = total(e);
   $("officialN").textContent = official;
   $("actualN").textContent = actual;
+  const hidden = actual - official;
+  $("hiddenNote").textContent = hidden > 0 ? `${hidden} throws today aren't in the official count.` : "";
 
-  // Average of this pitcher's previous logged days
-  const days = data.log[name] || {};
+  const days = data.log[current] || {};
   const prev = Object.keys(days).filter(d => d < date).map(d => total(days[d])).filter(n => n > 0);
   const a = $("alert");
-  if (actual === 0) {
-    a.className = "alert"; a.textContent = ""; a.style.display = "none"; return;
-  }
-  a.style.display = "block";
+  if (actual === 0) { a.className = "alert hidden"; return; }
+  const hard = e && e.intensity === "Hard" ? " Logged as a hard day." : "";
   if (prev.length === 0) {
     a.className = "alert ok";
-    a.textContent = "First logged day for this pitcher. Their normal load will build up as you track more days.";
+    a.textContent = "First logged day for this pitcher. Their normal load builds up as you track more days." + hard;
     return;
   }
   const avg = prev.reduce((s, n) => s + n, 0) / prev.length;
   const pct = Math.round((actual / avg - 1) * 100);
   if (pct >= 50) {
     a.className = "alert bad";
-    a.textContent = `Well above usual: ${actual} throws today vs. an average of ${Math.round(avg)} (+${pct}%).`;
+    a.textContent = `Well above usual: ${actual} throws vs. an average of ${Math.round(avg)} (+${pct}%).` + hard;
   } else if (pct >= 25) {
     a.className = "alert warn";
-    a.textContent = `Higher than usual: ${actual} throws today vs. an average of ${Math.round(avg)} (+${pct}%).`;
+    a.textContent = `Higher than usual: ${actual} throws vs. an average of ${Math.round(avg)} (+${pct}%).` + hard;
   } else {
     a.className = "alert ok";
-    a.textContent = `Within normal range: ${actual} throws today vs. an average of ${Math.round(avg)}.`;
+    a.textContent = `Within normal range: ${actual} throws vs. an average of ${Math.round(avg)}.` + hard;
   }
 }
 
 function renderWeek() {
-  const name = pitcherSel.value;
   const end = new Date(dateIn.value + "T12:00:00");
-  let rows = "", sums = { warmup: 0, bullpen: 0, pregame: 0, lesson: 0, game: 0, all: 0 };
+  let rows = "", sum = 0, any = false;
   for (let i = 6; i >= 0; i--) {
     const d = new Date(end); d.setDate(end.getDate() - i);
-    const ds = todayStr(d);
-    const e = entry(name, ds, false) || { warmup: 0, bullpen: 0, pregame: 0, lesson: 0, game: 0 };
-    const t = total(e);
-    ["warmup", "bullpen", "pregame", "lesson", "game"].forEach(k => sums[k] += e[k]);
-    sums.all += t;
+    const e = entry(current, dayStr(d), false) || blank();
+    const t = total(e); sum += t; if (t) any = true;
     const label = d.toLocaleDateString(undefined, { weekday: "short", month: "numeric", day: "numeric" });
-    rows += `<tr><td>${label}</td><td>${e.warmup}</td><td>${e.bullpen}</td><td>${e.pregame}</td><td>${e.lesson}</td><td>${e.game}</td><td><strong>${t}</strong></td></tr>`;
+    const other = e.warmup + e.bullpen + e.pregame + e.lesson;
+    rows += `<tr><td>${label}</td><td>${other}</td><td>${e.game}</td><td>${e.intensity || "–"}</td><td><strong>${t}</strong></td></tr>`;
   }
-  $("week").innerHTML =
-    `<thead><tr><th>Day</th><th>Warm-up</th><th>Bullpen</th><th>Pregame</th><th>Lesson</th><th>Game</th><th>Total</th></tr></thead>
-     <tbody>${rows}</tbody>
-     <tfoot><tr><td>Week</td><td>${sums.warmup}</td><td>${sums.bullpen}</td><td>${sums.pregame}</td><td>${sums.lesson}</td><td>${sums.game}</td><td>${sums.all}</td></tr></tfoot>`;
+  $("week").innerHTML = any
+    ? `<thead><tr><th>Day</th><th>Practice / lesson</th><th>Game</th><th>Intensity</th><th>Total</th></tr></thead>
+       <tbody>${rows}</tbody><tfoot><tr><td>Week total</td><td></td><td></td><td></td><td>${sum}</td></tr></tfoot>`
+    : `<tbody><tr><td class="empty" colspan="5">No throws logged this week yet.</td></tr></tbody>`;
 }
 
 function renderAll() {
-  renderPitchers();
-  if (!pitcherSel.value) return;
-  renderThrows(); renderSummary(); renderWeek();
+  renderChips();
+  if (!current) return;
+  renderThrows(); renderIntensity(); renderSummary(); renderWeek();
 }
 
+$("chips").addEventListener("click", ev => {
+  const b = ev.target.closest(".chip"); if (!b) return;
+  current = b.dataset.n; data.current = current; save(); renderAll();
+});
 $("addBtn").addEventListener("click", () => {
-  const n = $("newName").value.trim();
-  if (!n) return;
+  const n = $("newName").value.trim(); if (!n) return;
   if (!data.pitchers.includes(n)) data.pitchers.push(n);
-  $("newName").value = "";
-  save(); renderPitchers(); pitcherSel.value = n; renderAll();
+  current = n; data.current = n; $("newName").value = "";
+  save(); renderAll();
 });
 $("newName").addEventListener("keydown", e => { if (e.key === "Enter") $("addBtn").click(); });
 
 $("throws").addEventListener("click", ev => {
-  const b = ev.target.closest("button");
-  if (!b) return;
-  const e = entry(pitcherSel.value, dateIn.value, true);
+  const b = ev.target.closest("button"); if (!b) return;
+  const e = entry(current, dateIn.value, true);
   e[b.dataset.k] = Math.max(0, e[b.dataset.k] + Number(b.dataset.d));
   save(); renderThrows(); renderSummary(); renderWeek();
 });
-
 gameIn.addEventListener("input", () => {
-  const e = entry(pitcherSel.value, dateIn.value, true);
+  const e = entry(current, dateIn.value, true);
   e.game = Math.max(0, parseInt(gameIn.value, 10) || 0);
-  save();
-  const v = gameIn.value;
-  renderSummary(); renderWeek();
-  gameIn.value = v;
+  save(); renderSummary(); renderWeek();
 });
-
-pitcherSel.addEventListener("change", renderAll);
+$("intensity").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  const e = entry(current, dateIn.value, true);
+  e.intensity = e.intensity === b.dataset.i ? "" : b.dataset.i;
+  save(); renderIntensity(); renderSummary(); renderWeek();
+});
 dateIn.addEventListener("change", renderAll);
 
 renderAll();
